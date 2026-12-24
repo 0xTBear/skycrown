@@ -1,0 +1,21 @@
+{
+  "name": "skycrown",
+  "version": "1.0.0",
+  "description": "A real-time 3D card battler that runs in the browser",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npx --yes serve site",
+    "test": "node --test test/*.test.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.188.0"
+  }
+}

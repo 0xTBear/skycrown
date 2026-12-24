@@ -1,0 +1,1 @@
+import { start } from './app.js'; start().catch(e => { console.error(e); const l = document.getElementById('lLabel'); if (l) l.textContent = 'Something went wrong while loading. Please reload the page.'; });

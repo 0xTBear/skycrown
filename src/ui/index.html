@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skycrown</title>
+<meta name="claude:search" content="Skycrown is a real-time card battler in the browser in which one player fights the computer. You build a deck of eight cards from sixteen troops, buildings and spells, spend elixir to deploy them on a two-lane arena, and break the enemy towers to win crowns before the three-minute clock runs out. Characters are sculpted, textured and animated 3D models on a painted sky island, with four difficulty levels, music and sound.">
+<meta name="description" content="Build a deck, drop your cards and take the crown. A real-time 3D card battler that runs right in your browser.">
+<meta property="og:type" content="website"><meta property="og:title" content="Skycrown"><meta property="og:description" content="Build a deck, drop your cards and take the crown. A real-time 3D card battler that runs right in your browser.">
+<meta property="og:url" content="https://0xtbear.github.io/skycrown/"><meta property="og:image" content="https://0xtbear.github.io/skycrown/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1b3d">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<svg id="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset=".55" stop-color="#ffb71f"/><stop offset="1" stop-color="#ef8410"/></linearGradient>
+  <linearGradient id="gFeather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d5ecff"/><stop offset="1" stop-color="#8fc3ff"/></linearGradient>
+  <linearGradient id="gDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9df4"/><stop offset=".45" stop-color="#dd48ff"/><stop offset="1" stop-color="#7a22e8"/></linearGradient>
+  <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-72" x2="0" y2="4"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dff4ff"/><stop offset=".52" stop-color="#a9e0ff"/><stop offset="1" stop-color="#5ab8ff"/></linearGradient>
+  <linearGradient id="gSun" gradientUnits="userSpaceOnUse" x1="0" y1="-72" x2="0" y2="4"><stop offset="0" stop-color="#fffef6"/><stop offset=".48" stop-color="#fff1cd"/><stop offset=".52" stop-color="#ffdf9b"/><stop offset="1" stop-color="#f6b955"/></linearGradient>
+  <linearGradient id="gRose" gradientUnits="userSpaceOnUse" x1="0" y1="-72" x2="0" y2="4"><stop offset="0" stop-color="#fff0ea"/><stop offset=".48" stop-color="#ffb9ac"/><stop offset=".52" stop-color="#f77a73"/><stop offset="1" stop-color="#c4213f"/></linearGradient>
+  <linearGradient id="gVio" gradientUnits="userSpaceOnUse" x1="0" y1="-72" x2="0" y2="4"><stop offset="0" stop-color="#fff2ff"/><stop offset=".48" stop-color="#f7b6ff"/><stop offset=".52" stop-color="#dc78ff"/><stop offset="1" stop-color="#8f33ea"/></linearGradient>
+  <linearGradient id="gPlain" gradientUnits="userSpaceOnUse" x1="0" y1="-72" x2="0" y2="4"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#fff7dd"/><stop offset=".52" stop-color="#ffe9b0"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+  <linearGradient id="gEdge" gradientUnits="userSpaceOnUse" x1="0" y1="-72" x2="0" y2="4"><stop offset="0" stop-color="#fff3bd"/><stop offset=".4" stop-color="#eab54a"/><stop offset=".6" stop-color="#c98a24"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
+  <linearGradient id="gRim" gradientUnits="userSpaceOnUse" x1="0" y1="-80" x2="0" y2="20"><stop offset="0" stop-color="#7cc4ff"/><stop offset=".5" stop-color="#3f7bff"/><stop offset="1" stop-color="#4a34c9"/></linearGradient>
+</defs>
+
+<!-- crowns: colours come from CSS variables so one drawing serves gold, team and empty states -->
+<symbol id="crown" viewBox="0 0 72 66">
+  <path class="ink" d="M10 18C13 26 18 30 22 28 27 25 31 18 36 8 41 18 45 25 50 28 54 30 59 26 62 18 65 30 62 42 60 56Q36 64 12 56C10 42 7 30 10 18Z" fill="#1c1145" stroke="#1c1145" stroke-width="9" stroke-linejoin="round"/>
+  <g fill="#1c1145"><circle cx="9" cy="15" r="8.5"/><circle cx="63" cy="15" r="8.5"/><circle cx="36" cy="7" r="9.5"/></g>
+  <path d="M10 18C13 26 18 30 22 28 27 25 31 18 36 8 41 18 45 25 50 28 54 30 59 26 62 18 65 30 62 42 60 56Q36 64 12 56C10 42 7 30 10 18Z" fill="var(--c,#ffc72e)"/>
+  <path d="M36 8C41 18 45 25 50 28 54 30 59 26 62 18 65 30 62 42 60 56Q48 60 36 60Z" fill="var(--cd,#f3930f)" opacity=".75"/>
+  <path d="M13 26C17 33 23 34 27 30 31 26 34 20 36 14L36 22C33 30 29 37 23 38 18 38 15 34 13.4 31Z" fill="var(--cl,#fff1a1)"/>
+  <path d="M11.5 46Q36 54 60.500 46L60 56Q36 64 12 56Z" fill="var(--cd,#f3930f)"/>
+  <path d="M11.500 46Q36 54 60.500 46L60.200 49.500Q36 57.500 11.800 49.500Z" fill="var(--cl,#fff1a1)"/>
+  <circle cx="9" cy="15" r="5" fill="var(--c,#ffc72e)"/><circle cx="63" cy="15" r="5" fill="var(--c,#ffc72e)"/><circle cx="7.600" cy="13.400" r="1.800" fill="var(--cl,#fff1a1)"/><circle cx="61.600" cy="13.400" r="1.800" fill="var(--cl,#fff1a1)"/>
+  <path d="M36 .500 41.500 7 36 13.500 30.500 7Z" fill="var(--g,#4fc3ff)"/><path d="M36 .500 36 7 30.500 7Z" fill="#fff" opacity=".75"/>
+  <path d="M36 44.500 42 52.500 36 61 30 52.500Z" fill="var(--g,#4fc3ff)" stroke="#1c1145" stroke-width="2.200"/><path d="M36 46.500 36 52.500 31.700 52.500Z" fill="#fff" opacity=".75"/>
+</symbol>
+
+<!-- one wing, root at the lower right corner; mirrored for the other side -->
+<symbol id="wing" viewBox="0 0 120 96" overflow="visible">
+  <g stroke="#1c1145" stroke-width="12" stroke-linejoin="round" fill="#1c1145">
+    <path d="M116 78C92 88 66 88 44 78 60 74 78 66 92 58Z"/><path d="M116 72C86 78 48 74 22 56 48 56 74 50 94 42Z"/><path d="M116 62C82 62 38 48 10 24 42 32 74 32 98 28Z"/><path d="M116 50C90 40 50 22 26 0 62 6 98 12 116 22Z"/>
+  </g>
+  <g fill="url(#gFeather)" stroke="#1c1145" stroke-width="3" stroke-linejoin="round">
+    <path d="M116 78C92 88 66 88 44 78 60 74 78 66 92 58Z"/><path d="M116 72C86 78 48 74 22 56 48 56 74 50 94 42Z"/><path d="M116 62C82 62 38 48 10 24 42 32 74 32 98 28Z"/><path d="M116 50C90 40 50 22 26 0 62 6 98 12 116 22Z"/>
+  </g>
+  <path d="M40 7C64 14 92 20 112 27M27 31C52 39 78 41 98 40M38 60C58 62 80 60 98 54" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+</symbol>
+
+<symbol id="logo" viewBox="0 0 560 330">
+  <ellipse cx="280" cy="150" rx="250" ry="120" fill="#fff" opacity="0"/>
+  <g transform="translate(20 14)"><use href="#wing" x="2" y="22" width="204" height="163"/></g>
+  <g transform="translate(540 14) scale(-1 1)"><use href="#wing" x="2" y="22" width="204" height="163"/></g>
+  <use href="#crown" x="184" y="6" width="192" height="176"/>
+  <g font-family="'Lilita One',sans-serif" font-size="100" stroke-linejoin="round">
+    <g fill="#1c1145" stroke="#1c1145" stroke-width="27"><g transform="translate(49.1 292.1) rotate(-6.8) scale(1.107)"><text text-anchor="middle" >S</text></g><g transform="translate(106.0 283.0) rotate(-5.1) scale(1.052)"><text text-anchor="middle" >K</text></g><g transform="translate(166.8 276.1) rotate(-3.3) scale(1.011)"><text text-anchor="middle" >Y</text></g><g transform="translate(224.7 272.2) rotate(-1.6) scale(0.987)"><text text-anchor="middle" >C</text></g><g transform="translate(281.7 271.0) rotate(0.0) scale(0.980)"><text text-anchor="middle" >R</text></g><g transform="translate(345.4 272.7) rotate(1.9) scale(0.990)"><text text-anchor="middle" >O</text></g><g transform="translate(426.5 279.5) rotate(4.3) scale(1.031)"><text text-anchor="middle" >W</text></g><g transform="translate(505.2 291.0) rotate(6.6) scale(1.101)"><text text-anchor="middle" >N</text></g><g transform="translate(49.1 281.1) rotate(-6.8) scale(1.107)"><text text-anchor="middle" >S</text></g><g transform="translate(106.0 272.0) rotate(-5.1) scale(1.052)"><text text-anchor="middle" >K</text></g><g transform="translate(166.8 265.1) rotate(-3.3) scale(1.011)"><text text-anchor="middle" >Y</text></g><g transform="translate(224.7 261.2) rotate(-1.6) scale(0.987)"><text text-anchor="middle" >C</text></g><g transform="translate(281.7 260.0) rotate(0.0) scale(0.980)"><text text-anchor="middle" >R</text></g><g transform="translate(345.4 261.7) rotate(1.9) scale(0.990)"><text text-anchor="middle" >O</text></g><g transform="translate(426.5 268.5) rotate(4.3) scale(1.031)"><text text-anchor="middle" >W</text></g><g transform="translate(505.2 280.0) rotate(6.6) scale(1.101)"><text text-anchor="middle" >N</text></g></g>
+    <g fill="url(#gRim)" stroke="url(#gRim)" stroke-width="16"><g transform="translate(49.1 281.1) rotate(-6.8) scale(1.107)"><text text-anchor="middle" >S</text></g><g transform="translate(106.0 272.0) rotate(-5.1) scale(1.052)"><text text-anchor="middle" >K</text></g><g transform="translate(166.8 265.1) rotate(-3.3) scale(1.011)"><text text-anchor="middle" >Y</text></g><g transform="translate(224.7 261.2) rotate(-1.6) scale(0.987)"><text text-anchor="middle" >C</text></g><g transform="translate(281.7 260.0) rotate(0.0) scale(0.980)"><text text-anchor="middle" >R</text></g><g transform="translate(345.4 261.7) rotate(1.9) scale(0.990)"><text text-anchor="middle" >O</text></g><g transform="translate(426.5 268.5) rotate(4.3) scale(1.031)"><text text-anchor="middle" >W</text></g><g transform="translate(505.2 280.0) rotate(6.6) scale(1.101)"><text text-anchor="middle" >N</text></g></g>
+    <g fill="none" stroke="#bfe4ff" stroke-width="16" stroke-opacity=".0"></g>
+    <g fill="#1c1145" stroke="#1c1145" stroke-width="8"><g transform="translate(49.1 283.6) rotate(-6.8) scale(1.107)"><text text-anchor="middle" >S</text></g><g transform="translate(106.0 274.5) rotate(-5.1) scale(1.052)"><text text-anchor="middle" >K</text></g><g transform="translate(166.8 267.6) rotate(-3.3) scale(1.011)"><text text-anchor="middle" >Y</text></g><g transform="translate(224.7 263.7) rotate(-1.6) scale(0.987)"><text text-anchor="middle" >C</text></g><g transform="translate(281.7 262.5) rotate(0.0) scale(0.980)"><text text-anchor="middle" >R</text></g><g transform="translate(345.4 264.2) rotate(1.9) scale(0.990)"><text text-anchor="middle" >O</text></g><g transform="translate(426.5 271.0) rotate(4.3) scale(1.031)"><text text-anchor="middle" >W</text></g><g transform="translate(505.2 282.5) rotate(6.6) scale(1.101)"><text text-anchor="middle" >N</text></g></g>
+    <g transform="translate(49.1 284.6) rotate(-6.8) scale(1.107)"><text text-anchor="middle" fill="#2a6fe0">S</text></g><g transform="translate(106.0 275.5) rotate(-5.1) scale(1.052)"><text text-anchor="middle" fill="#2a6fe0">K</text></g><g transform="translate(166.8 268.6) rotate(-3.3) scale(1.011)"><text text-anchor="middle" fill="#2a6fe0">Y</text></g><g transform="translate(224.7 264.7) rotate(-1.6) scale(0.987)"><text text-anchor="middle" fill="#d8590a">C</text></g><g transform="translate(281.7 263.5) rotate(0.0) scale(0.980)"><text text-anchor="middle" fill="#d8590a">R</text></g><g transform="translate(345.4 265.2) rotate(1.9) scale(0.990)"><text text-anchor="middle" fill="#d8590a">O</text></g><g transform="translate(426.5 272.0) rotate(4.3) scale(1.031)"><text text-anchor="middle" fill="#d8590a">W</text></g><g transform="translate(505.2 283.5) rotate(6.6) scale(1.101)"><text text-anchor="middle" fill="#d8590a">N</text></g>
+    <g fill="#fff"><g transform="translate(49.1 278.9) rotate(-6.8) scale(1.107)"><text text-anchor="middle" >S</text></g><g transform="translate(106.0 269.8) rotate(-5.1) scale(1.052)"><text text-anchor="middle" >K</text></g><g transform="translate(166.8 262.9) rotate(-3.3) scale(1.011)"><text text-anchor="middle" >Y</text></g><g transform="translate(224.7 259.0) rotate(-1.6) scale(0.987)"><text text-anchor="middle" >C</text></g><g transform="translate(281.7 257.8) rotate(0.0) scale(0.980)"><text text-anchor="middle" >R</text></g><g transform="translate(345.4 259.5) rotate(1.9) scale(0.990)"><text text-anchor="middle" >O</text></g><g transform="translate(426.5 266.3) rotate(4.3) scale(1.031)"><text text-anchor="middle" >W</text></g><g transform="translate(505.2 277.8) rotate(6.6) scale(1.101)"><text text-anchor="middle" >N</text></g></g>
+    <g transform="translate(49.1 282.1) rotate(-6.8) scale(1.107)"><text text-anchor="middle" fill="url(#gSky)">S</text></g><g transform="translate(106.0 273.0) rotate(-5.1) scale(1.052)"><text text-anchor="middle" fill="url(#gSky)">K</text></g><g transform="translate(166.8 266.1) rotate(-3.3) scale(1.011)"><text text-anchor="middle" fill="url(#gSky)">Y</text></g><g transform="translate(224.7 262.2) rotate(-1.6) scale(0.987)"><text text-anchor="middle" fill="url(#gSun)">C</text></g><g transform="translate(281.7 261.0) rotate(0.0) scale(0.980)"><text text-anchor="middle" fill="url(#gSun)">R</text></g><g transform="translate(345.4 262.7) rotate(1.9) scale(0.990)"><text text-anchor="middle" fill="url(#gSun)">O</text></g><g transform="translate(426.5 269.5) rotate(4.3) scale(1.031)"><text text-anchor="middle" fill="url(#gSun)">W</text></g><g transform="translate(505.2 281.0) rotate(6.6) scale(1.101)"><text text-anchor="middle" fill="url(#gSun)">N</text></g>
+  </g>
+</symbol>
+
+<symbol id="cloud" viewBox="0 0 250 110">
+  <path d="M42 104C10 104 2 72 28 62 26 38 56 26 74 40 86 6 142 2 154 36 176 22 206 36 202 60 236 58 246 104 208 104Z" fill="#fff"/><path d="M42 104C16 104 6 82 18 69 28 86 54 88 74 80 96 94 142 94 160 78 184 88 206 84 224 74 236 86 230 104 208 104Z" fill="#cfe8ff"/>
+</symbol>
+<symbol id="drop" viewBox="0 0 48 54">
+  <path d="M24 4C31 15 43 22 43 33A19 17.500 0 0 1 5 33C5 22 17 15 24 4Z" fill="#1c1145" stroke="#1c1145" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M24 4C31 15 43 22 43 33A19 17.500 0 0 1 5 33C5 22 17 15 24 4Z" fill="url(#gDrop)"/>
+  <path d="M24 4C31 15 43 22 43 33A19 17.500 0 0 1 24 50.500C36 44 37 26 24 4Z" fill="#5a12c4" opacity=".45"/>
+  <path d="M22.500 11C17 19 9.500 24 9.500 32 9.500 34 10 36 10.700 37.500 13 28 19 21 22.500 11Z" fill="#fff" opacity=".8"/>
+</symbol>
+
+<g id="icons">
+  <symbol id="i-pause" viewBox="0 0 32 32"><rect x="7" y="6" width="7" height="20" rx="2.500"/><rect x="18" y="6" width="7" height="20" rx="2.500"/></symbol>
+  <symbol id="i-play" viewBox="0 0 32 32"><path d="M10 6.500Q9 5 11 5.500L25.500 14.500Q27.500 16 25.500 17.500L11 26.500Q9 27 9 25Z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 32 32"><path d="M4 12.500H9L16 6V26L9 19.500H4Z"/><path d="M20 11.500Q23 16 20 20.500M24 8Q29.500 16 24 24" fill="none" stroke="#1c1145" stroke-width="7" stroke-linecap="round"/><path d="M20 11.500Q23 16 20 20.500M24 8Q29.500 16 24 24" class="ln"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 32 32"><path d="M4 12.500H9L16 6V26L9 19.500H4Z"/><path d="M20.500 12.500 27.500 19.500M27.500 12.500 20.500 19.500" fill="none" stroke="#1c1145" stroke-width="7.500" stroke-linecap="round"/><path d="M20.500 12.500 27.500 19.500M27.500 12.500 20.500 19.500" class="ln" style="stroke:#ff8f86"/></symbol>
+  <symbol id="i-full" viewBox="0 0 32 32"><path d="M5 5H14L11 8 15 12 12 15 8 11 5 14ZM27 5V14L24 11 20 15 17 12 21 8 18 5ZM5 27V18L8 21 12 17 15 20 11 24 14 27ZM27 27H18L21 24 17 20 20 17 24 21 27 18Z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 32 32"><path d="M9 11.500C9 7 12 4.500 16.200 4.500 20.500 4.500 23.500 7 23.500 10.800 23.500 15.500 18.600 15.600 18.600 19.500H13.200C13 13.800 17.700 13.600 17.700 11 17.700 9.800 17 9.300 16.100 9.300 14.800 9.300 14.200 10.200 14.200 11.500Z"/><circle cx="16" cy="25" r="3.100"/></symbol>
+  <symbol id="i-back" viewBox="0 0 32 32"><path d="M4.500 15Q3.500 16 4.500 17L14 26.500Q16 28 16 25.500V20.500H26Q28 20.500 28 18.500V13.500Q28 11.500 26 11.500H16V6.500Q16 4 14 5.500Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 32 32"><path d="M7 11 11 7 16 12 21 7 25 11 20 16 25 21 21 25 16 20 11 25 7 21 12 16Z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 32 32"><path d="M20 3.500 28.500 10.500 20 17.500V13H5V8H20ZM12 14.500V19H27V24H12V28.500L3.500 21.500Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 32 32"><circle cx="16" cy="7.500" r="3.600"/><path d="M11 13.500H19.500V23H22V27.500H10.500V23H13V18H11Z"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="6"/><g fill="#1c1145" stroke="none"><circle cx="11" cy="11" r="2.300"/><circle cx="21" cy="11" r="2.300"/><circle cx="16" cy="16" r="2.300"/><circle cx="11" cy="21" r="2.300"/><circle cx="21" cy="21" r="2.300"/></g></symbol>
+  <symbol id="i-decks" viewBox="0 0 32 32"><rect x="4" y="9" width="12" height="17" rx="2.500" transform="rotate(-16 10 17)"/><rect x="16" y="9" width="12" height="17" rx="2.500" transform="rotate(16 22 17)"/><rect x="10" y="6" width="12" height="18" rx="2.500"/><path d="M16 11 19 15 16 19 13 15Z" fill="#1c1145" stroke="none"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 32 32"><path d="M20 5.500 26.500 12 12.500 26 5 27.500 6 19.500ZM21.500 4Q23 2.500 25 4L28 7Q29.500 9 28 10.500L27.600 10.900 21.100 4.400Z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 32 32"><path d="M14 5.500Q16 2.500 18 5.500L28.500 24Q29.500 27 26.500 27H5.500Q2.500 27 3.500 24Z" fill="#ffd23f"/><path d="M14.300 11H17.700L17.200 18.500H14.800Z" fill="#1c1145" stroke="none"/><circle cx="16" cy="22.500" r="1.900" fill="#1c1145" stroke="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 32 32"><path d="M5 17 9.500 12.500 14 17 23.500 7.500 28 12 14 26Z" fill="#a6f25a"/></symbol>
+  <symbol id="i-home" viewBox="0 0 32 32"><path d="M16 4 29 15.500 25.500 18.500V27H19V20H13V27H6.500V18.500L3 15.500Z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 32 32"><path d="M7 4.500H10.500V28H7Z"/><path d="M11.500 6C16 3 20 9 27.500 6V18.500C20 21.500 16 15.500 11.500 18.500Z"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 32 32"><path d="M16 5A11 11 0 1 1 5.800 20L10.600 18.200A6 6 0 1 0 16 10V14L7 8 16 2Z"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><g fill="#1c1145" stroke="none"><ellipse cx="11.500" cy="13" rx="1.900" ry="2.700"/><ellipse cx="20.500" cy="13" rx="1.900" ry="2.700"/><path d="M8.500 18Q16 20.500 23.500 18 22 25 16 25 10 25 8.500 18Z"/></g></symbol>
+  <symbol id="i-heart" viewBox="0 0 32 32"><path d="M16 27.500C6 20.500 3 15.500 4.500 10.500 6 5 13 4.500 16 10 19 4.500 26 5 27.500 10.500 29 15.500 26 20.500 16 27.500Z" fill="#ff5f6d"/><path d="M8 11.500Q9 8.500 12 9.200" class="hl"/></symbol>
+  <symbol id="i-sword" viewBox="0 0 32 32"><path d="M27.500 4.500 26.500 11.500 14.500 23 9 17.500 20.500 5.500Z" fill="#dcecff"/><path d="M6 16.500 15.500 26 13 28 10.500 25.500 7 29 3 25 6.500 21.500 4 19Z" fill="#ffc72e"/></symbol>
+  <symbol id="i-dps" viewBox="0 0 32 32"><path d="M16 2.500 19 10 26.500 6.500 23.500 13.500 30 17 23 19.500 25.500 27 18.500 23.500 15 30 12.500 23 5 25.500 8.500 18.500 2 15 9.500 12.500 6.500 5.500 13.500 9Z" fill="#ff9d2e"/><circle cx="16" cy="16.300" r="4" fill="#fff2a0" stroke="none"/></symbol>
+  <symbol id="i-range" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11.500" fill="#ff5f6d"/><circle cx="16" cy="16" r="7.500" fill="#fff" stroke="none"/><circle cx="16" cy="16" r="3.600" fill="#ff5f6d" stroke="none"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 32 32"><path d="M12 4.500H22V15.500L28 19.500Q29.500 21 29 25.500H8.500Q8 18 12 15Z" fill="#c98a4b"/><path d="M8.500 23.500H29V27.500H8.500Z" fill="#7a4a22"/><path d="M3 9H8M2 14H7.500M3.500 19H6.500" class="ln"/></symbol>
+  <symbol id="i-count" viewBox="0 0 32 32"><circle cx="21.500" cy="10.500" r="4.700" fill="#9fc6ff"/><path d="M13.500 26Q14 17 21.500 17T29.500 26Z" fill="#9fc6ff"/><circle cx="11.500" cy="11" r="5.500"/><path d="M2.500 27.500Q3 18 11.500 18T20.500 27.500Z"/></symbol>
+  <symbol id="i-splash" viewBox="0 0 32 32"><ellipse cx="16" cy="19" rx="13" ry="8" fill="#7be0ff"/><ellipse cx="16" cy="18" rx="7.500" ry="4.200" fill="#2f86ff" stroke="none"/><path d="M16 3 19 9 16 17 13 9Z" fill="#ffd23f"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 32 32"><circle cx="16" cy="17.500" r="10.500"/><rect x="13" y="2.500" width="6" height="4" rx="1.500"/><path d="M16 11.500V17.500L20 20" fill="none" stroke="#1c1145" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-air" viewBox="0 0 32 32"><path d="M29 8C26 20 18 26.500 4 25 7 23.500 9 22 10 20.500 6.500 20.500 4.500 19.500 3 18 7 18 9 17 10.500 15.500 7 15 5.500 13.500 4.500 11.500 14 13.500 21 11 29 8Z" fill="url(#gFeather)"/></symbol>
+  <symbol id="i-tower" viewBox="0 0 32 32"><path d="M6 4.500H11V7.500H13.500V4.500H18.500V7.500H21V4.500H26V13L23.500 15.500V27.500H8.500V15.500L6 13Z" fill="#d3d9e8"/><path d="M13 27.500V21.500Q16 17.500 19 21.500V27.500Z" fill="#1c1145" stroke="none"/></symbol>
+  <symbol id="i-ground" viewBox="0 0 32 32"><path d="M3 15Q16 8.500 29 15V20Q16 29 3 20Z" fill="#c98a4b"/><path d="M3 14.500Q16 6 29 14.500 27 19 23.500 17 20 22 16 18.500 12 22 9 17.500 5 19 3 14.500Z" fill="#7edb3f"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 32 32"><path d="M16 4V28M5.600 10 26.400 22M26.400 10 5.600 22" fill="none" stroke="#1c1145" stroke-width="8" stroke-linecap="round"/><path d="M16 4V28M5.600 10 26.400 22M26.400 10 5.600 22" class="ln" style="stroke:#a5ecff"/></symbol>
+  <symbol id="i-card" viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3.500"/><rect x="10.500" y="8" width="11" height="12" rx="1.500" fill="#4d9bff" stroke="none"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 32 32"><path d="M13.500 3.500H18.500L19.300 7.300 22.200 8.500 25.500 6.500 28.500 10 26 13.200 27 16 28.500 16 28.500 19.500 24.800 20.300 23.500 23 25.500 26.300 22 29 18.800 26.500 16 27 12.500 28.500 10 28.500 9.500 25 7.500 23 3.800 22.800 3.500 18 7 16.500 7.500 13.500 5 10.500 8.500 7 11.800 8.500Z"/><circle cx="16" cy="17" r="4.200" fill="#1c1145" stroke="none"/></symbol>
+</g>
+
+<!-- difficulty crests -->
+<symbol id="lv-rookie" viewBox="0 0 64 68">
+  <path d="M10 8H54Q58 8 58 12V36C58 50 46 58 32 64 18 58 6 50 6 36V12Q6 8 10 8Z" fill="#1c1145" stroke="#1c1145" stroke-width="6" stroke-linejoin="round"/><path d="M10 8H54Q58 8 58 12V36C58 50 46 58 32 64 18 58 6 50 6 36V12Q6 8 10 8Z" fill="#57d64a"/><path d="M32 8H54Q58 8 58 12V36C58 50 46 58 32 64Z" fill="#25a84a" opacity=".65"/><path d="M11 14H53" stroke="#d6ffb0" stroke-width="4" stroke-linecap="round"/>
+  <path d="M18 40Q18 52 32 52T46 40L41.500 43.500 37 39 32 43.500 27 39 22.500 43.500Z" fill="#fff" stroke="#1c1145" stroke-width="3.500" stroke-linejoin="round"/><path d="M20.500 39Q19 21 32 21T43.500 39L41 42 37 38 32 42.500 27 38 23 42Z" fill="#ffd93b" stroke="#1c1145" stroke-width="3.500" stroke-linejoin="round"/><path d="M29 21Q28 16.500 32 16.500 34 18 33 21" fill="#ffd93b" stroke="#1c1145" stroke-width="3" stroke-linejoin="round"/><circle cx="26.500" cy="30" r="2.600" fill="#1c1145"/><circle cx="37.500" cy="30" r="2.600" fill="#1c1145"/><path d="M29 33H35L32 37Z" fill="#ff8a1c" stroke="#1c1145" stroke-width="1.800" stroke-linejoin="round"/>
+</symbol>
+<symbol id="lv-challenger" viewBox="0 0 64 68">
+  <path d="M8 12Q20 14 32 5 44 14 56 12V36C56 50 46 58 32 64 18 58 8 50 8 36Z" fill="#1c1145" stroke="#1c1145" stroke-width="7" stroke-linejoin="round"/><path d="M8 12Q20 14 32 5 44 14 56 12V36C56 50 46 58 32 64 18 58 8 50 8 36Z" fill="#3fa2ff"/><path d="M32 5Q44 14 56 12V36C56 50 46 58 32 64Z" fill="#1c62dc" opacity=".75"/><path d="M12.500 17Q22 18 32 11 42 18 51.500 17" fill="none" stroke="#c7ecff" stroke-width="3.500" stroke-linecap="round"/>
+  <g stroke="#1c1145" stroke-width="3.200" stroke-linejoin="round"><path d="M46 20 45.500 27 27 45.500 22 40.500 40 20.500Z" fill="#eaf4ff"/><path d="M20 38.500 29 47.500 26.500 49.500 24 47.500 20.500 51 16.500 47 20 43.500 17.500 41Z" fill="#ffc72e"/><path d="M18 20 18.500 27 37 45.500 42 40.500 24 20.500Z" fill="#fff"/><path d="M44 38.500 35 47.500 37.500 49.500 40 47.500 43.500 51 47.500 47 44 43.500 46.500 41Z" fill="#ffc72e"/></g>
+</symbol>
+<symbol id="lv-champion" viewBox="0 0 64 68">
+  <g fill="url(#gFeather)" stroke="#1c1145" stroke-width="3" stroke-linejoin="round"><path d="M14 44Q0 42-3 30 6 33 14 32Z"/><path d="M14 36Q-1 31-5 17 5 22 14 22Z"/><path d="M50 44Q64 42 67 30 58 33 50 32Z"/><path d="M50 36Q65 31 69 17 59 22 50 22Z"/></g>
+  <path d="M12 12 20 7H44L52 12V38C52 50 44 58 32 64 20 58 12 50 12 38Z" fill="#1c1145" stroke="#1c1145" stroke-width="7" stroke-linejoin="round"/><path d="M12 12 20 7H44L52 12V38C52 50 44 58 32 64 20 58 12 50 12 38Z" fill="#b45cff"/><path d="M32 7H44L52 12V38C52 50 44 58 32 64Z" fill="#7424d8" opacity=".75"/><path d="M16.500 15 21.500 11.500H42.500L47.500 15" fill="none" stroke="#f1d3ff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 18 36.500 27.500 47 29 39.300 36.200 41.200 46.500 32 41.500 22.800 46.500 24.700 36.200 17 29 27.500 27.500Z" fill="#ffc72e" stroke="#1c1145" stroke-width="3.200" stroke-linejoin="round"/><path d="M32 22 29.500 30 21.500 31.200 27 36 32 34Z" fill="#fff3a8"/>
+</symbol>
+<symbol id="lv-legend" viewBox="0 0 64 68">
+  <path d="M10 20Q-1 14 2 0 6 8 16 11M54 20Q65 14 62 0 58 8 48 11" fill="#fff1d2" stroke="#1c1145" stroke-width="3.500" stroke-linejoin="round"/>
+  <path d="M8 16 20 10 32 3 44 10 56 16 53 40C51 50 42 59 32 65 22 59 13 50 11 40Z" fill="#1c1145" stroke="#1c1145" stroke-width="7" stroke-linejoin="round"/><path d="M8 16 20 10 32 3 44 10 56 16 53 40C51 50 42 59 32 65 22 59 13 50 11 40Z" fill="#ff5a4a"/><path d="M32 3 44 10 56 16 53 40C51 50 42 59 32 65Z" fill="#c01f4d" opacity=".8"/><path d="M13 20 32 9.500 51 20" fill="none" stroke="#ffd0b0" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 17C35 24 43 27 43 37 43 45 38 49.500 32 49.500 26 49.500 21 45 21 37.500 21 32 24 30 25 26.500 27 28.500 28 30 28 32 31 28 32 23 32 17Z" fill="#ffb01f" stroke="#1c1145" stroke-width="3.200" stroke-linejoin="round"/><path d="M32.500 31C34 35 37.500 36 37.500 41 37.500 45 35 46.500 32 46.500 29 46.500 27 44.500 27 41.500 27 38 31.500 36 32.500 31Z" fill="#fff3a0"/>
+</symbol>
+
+<!-- emotes: Nimbo, the crowned cloud -->
+<symbol id="em-laugh" viewBox="0 0 110 110">
+  <use href="#nimbo" style="--b:#fff;--s:#b9dcff"/>
+  <path d="M32 52Q39 43 46 52M64 52Q71 43 78 52" fill="none" stroke="#1c1145" stroke-width="5.500" stroke-linecap="round"/>
+  <path d="M34 61Q55 66 76 61 75 87 55 87 35 87 34 61Z" fill="#7d1840" stroke="#1c1145" stroke-width="5" stroke-linejoin="round"/><path d="M37.500 63.500Q55 68 72.500 63.500L72 69Q55 73 38 69Z" fill="#fff"/><path d="M42 81Q55 71 68 81 63 85 55 85 47 85 42 81Z" fill="#ff7088"/>
+  <path d="M22 55Q14 60 15 67 20 71 25 66 27 60 22 55ZM88 55Q96 60 95 67 90 71 85 66 83 60 88 55Z" fill="#5fd0ff" stroke="#1c1145" stroke-width="3.500" stroke-linejoin="round"/>
+</symbol>
+<symbol id="em-angry" viewBox="0 0 110 110">
+  <use href="#nimbo" style="--b:#a79cf0;--s:#6b57c4"/>
+  <path d="M27 41 48 51M83 41 62 51" fill="none" stroke="#1c1145" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="41" cy="58" rx="6.500" ry="7.500" fill="#fff" stroke="#1c1145" stroke-width="3.500"/><ellipse cx="69" cy="58" rx="6.500" ry="7.500" fill="#fff" stroke="#1c1145" stroke-width="3.500"/><circle cx="43" cy="59.500" r="3.200" fill="#1c1145"/><circle cx="67" cy="59.500" r="3.200" fill="#1c1145"/>
+  <path d="M36 82Q38 71 55 71T74 82Q65 86 55 86T36 82Z" fill="#fff" stroke="#1c1145" stroke-width="4.500" stroke-linejoin="round"/><path d="M45 72.500V85M55 71V86M65 72.500V85" stroke="#1c1145" stroke-width="2.800"/>
+  <path d="M96 14 84 32H92L87 46 104 27H95L101 14Z" fill="#ffd93b" stroke="#1c1145" stroke-width="3.500" stroke-linejoin="round"/>
+</symbol>
+<symbol id="em-cry" viewBox="0 0 110 110">
+  <use href="#nimbo" style="--b:#cfe6ff;--s:#7fb1f2"/>
+  <path d="M30 46Q36 40 45 42M80 46Q74 40 65 42" fill="none" stroke="#1c1145" stroke-width="5" stroke-linecap="round"/>
+  <path d="M32 56Q39 63 46 56M64 56Q71 63 78 56" fill="none" stroke="#1c1145" stroke-width="5" stroke-linecap="round"/>
+  <path d="M33 62Q31 80 25 98 35 103 44 98 42 80 45 62 39 66 33 62ZM65 62Q68 80 66 98 75 103 85 98 79 80 77 62 71 66 65 62Z" fill="#47b9ff" stroke="#1c1145" stroke-width="3.500" stroke-linejoin="round"/><path d="M37 68Q36 82 33 94M72 68Q73 82 77 94" stroke="#d3f3ff" stroke-width="3.500" stroke-linecap="round" fill="none"/>
+  <path d="M46 84Q55 70 64 84 55 80 46 84Z" fill="#7d1840" stroke="#1c1145" stroke-width="4.500" stroke-linejoin="round"/>
+</symbol>
+<symbol id="em-thumbs" viewBox="0 0 110 110">
+  <use href="#nimbo" style="--b:#fff;--s:#b9dcff"/>
+  <ellipse cx="38" cy="54" rx="5.500" ry="8" fill="#1c1145"/><circle cx="40" cy="50.500" r="2.300" fill="#fff"/><path d="M58 53Q65 47 73 54" fill="none" stroke="#1c1145" stroke-width="5.500" stroke-linecap="round"/>
+  <path d="M33 67Q46 80 63 70" fill="none" stroke="#1c1145" stroke-width="5.500" stroke-linecap="round"/><ellipse cx="28" cy="66" rx="5" ry="3.500" fill="#ffa3b5"/>
+  <path d="M70 102V80L79 63Q80 54 87 56 93 59 90 72H101Q107 74 104 80 107 84 103 88 105 92 101 95 101 101 95 102Z" fill="#ffc72e" stroke="#1c1145" stroke-width="4.500" stroke-linejoin="round"/><path d="M75 82 83 66" stroke="#fff3a8" stroke-width="4" stroke-linecap="round"/><path d="M92 80H102M92 88H101M91 95H98" stroke="#d9820c" stroke-width="3" stroke-linecap="round"/><path d="M63 79H72V104H63Z" fill="#3f8cff" stroke="#1c1145" stroke-width="4" stroke-linejoin="round"/>
+</symbol>
+<symbol id="nimbo" viewBox="0 0 110 110">
+  <path d="M27 96C10 96 3 80 13 69 3 53 15 38 30 41 34 20 73 19 80 41 96 38 107 53 97 69 107 80 100 96 83 96Z" fill="var(--b)" stroke="#1c1145" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M27 93C14 93 7 81 16 70 22 82 36 86 55 86S88 82 94 70C103 81 96 93 83 93Z" fill="var(--s)"/>
+  <path d="M35 40Q41 29 53 28" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <use href="#crown" x="34" y="0" width="42" height="36"/>
+</symbol>
+</svg>
+
+<main id="ui" data-screen="loading">
+  <div id="field"></div>
+  <div id="plates" aria-hidden="true"></div>
+
+  <!-- battle -->
+  <section id="battle" class="scr" aria-label="Battle">
+    <div class="veil-b"></div>
+    <div id="score">
+      <div class="side me"><b class="nm" id="nmMe">You</b><div class="pips" id="pips0"></div></div>
+      <div id="timer" role="timer"><small id="tLabel">Time left</small><b id="tNum">3:00</b></div>
+      <div class="side foe"><b class="nm" id="nmFoe">Rookie</b><div class="pips" id="pips1"></div></div>
+    </div>
+    <button id="bPause" class="btn round vio" aria-label="Pause"><svg class="ic"><use href="#i-pause"/></svg></button>
+    <button id="bEmote" class="btn round sky" aria-label="Send an emote" aria-expanded="false"><svg class="ic"><use href="#i-smile"/></svg></button>
+    <div id="emotes" role="menu" aria-label="Emotes" hidden></div>
+    <div class="bubble b0" id="bub0"></div><div class="bubble b1" id="bub1"></div>
+    <div id="toast" role="status"></div>
+    <div id="hand">
+      <div class="tray"><i class="orn l"></i><i class="orn r"></i></div>
+      <div id="next"><span>Next</span><div class="nslot"></div></div>
+      <div id="slots"></div>
+      <div id="elixir" aria-hidden="true">
+        <div class="ebar"><div class="efill"><i class="shine"></i><i class="bub"></i><i class="bub"></i><i class="bub"></i><i class="bub"></i></div><div class="esegs"></div><div class="eflash"></div></div>
+        <div class="edrop"><svg><use href="#drop"/></svg><b id="eNum">5</b></div>
+        <div class="emult" id="eMult">x2</div>
+      </div>
+    </div>
+    <div id="banner" aria-live="polite"></div>
+  </section>
+
+  <!-- home -->
+  <section id="home" class="scr" aria-label="Home">
+    <div class="veil-h"></div>
+    <div class="tools">
+      <button class="btn round sky" data-act="help" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+      <button class="btn round sky" data-act="mute" aria-label="Sound"><svg class="ic"><use href="#i-sound"/></svg></button>
+      <button class="btn round sky" data-act="full" aria-label="Full screen"><svg class="ic"><use href="#i-full"/></svg></button>
+    </div>
+    <h1 class="logo" aria-label="Skycrown"><svg viewBox="0 0 560 330"><use href="#logo"/></svg></h1>
+    <div class="h-play">
+      <div id="levels" role="radiogroup" aria-label="Difficulty"></div>
+      <button id="bBattle" class="btn huge gold" data-act="battle"><span class="bt">Battle</span></button>
+    </div>
+    <div class="h-deck panel">
+      <div class="hd"><h2>Your deck</h2><span class="avg"><svg><use href="#drop"/></svg><b data-avg>3.5</b></span></div>
+      <div class="mini" id="mini"></div>
+      <button class="btn vio" data-act="deck"><svg class="ic"><use href="#i-edit"/></svg><span>Edit deck</span></button>
+    </div>
+  </section>
+
+  <!-- deck builder -->
+  <section id="deck" class="scr" aria-label="Deck builder">
+    <div class="veil-d"></div>
+    <header class="d-top">
+      <button class="btn round sky" data-act="back" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <h2 class="ribbon"><span>Deck builder</span></h2>
+      <span class="avg big" aria-label="Average elixir"><svg><use href="#drop"/></svg><b data-avg>3.5</b></span>
+    </header>
+    <div class="d-body">
+      <div class="panel d-mine"><div class="hd"><h3>Battle deck</h3><div id="hints"></div></div><div class="grid" id="gDeck"></div></div>
+      <div class="d-bar">
+        <button class="btn vio" data-act="presets"><svg class="ic"><use href="#i-decks"/></svg><span>Presets</span></button>
+        <button class="btn vio" data-act="random"><svg class="ic"><use href="#i-dice"/></svg><span>Random</span></button>
+        <button class="btn gold" data-act="done"><span>Done</span></button>
+      </div>
+      <div class="panel d-coll"><div class="hd"><h3>Collection</h3><p id="dTip">Tap a card, or drag it</p></div><div class="grid" id="gColl"></div></div>
+    </div>
+    <div id="pop" hidden><button class="btn green" data-act="swap"><svg class="ic"><use href="#i-swap"/></svg><span>Swap</span></button><button class="btn sky" data-act="info"><svg class="ic"><use href="#i-info"/></svg><span>Info</span></button></div>
+  </section>
+
+  <!-- result -->
+  <section id="result" class="scr" aria-label="Result">
+    <div class="r-bg"></div><div class="r-rw"><canvas class="r-rays" id="rRays" width="800" height="800"></canvas></div><div class="r-fx" id="rFx"></div>
+    <div class="r-main">
+      <div class="r-crowns" id="rCrowns"></div>
+      <div class="r-title" id="rTitle"></div>
+      <p class="r-why" id="rWhy"></p>
+      <div class="r-score" id="rScore"></div>
+      <div class="r-stats" id="rStats"></div>
+      <div class="r-btns"><button class="btn vio big" data-act="rhome"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></button><button class="btn gold big" data-act="again"><svg class="ic"><use href="#i-replay"/></svg><span>Play again</span></button></div>
+    </div>
+  </section>
+
+  <div id="modal" hidden></div>
+  <div id="wipe" aria-hidden="true"><i class="t"></i><i class="b"></i><svg viewBox="0 0 560 330"><use href="#logo"/></svg></div>
+
+  <!-- loading -->
+  <section id="loading" class="scr on" aria-label="Loading">
+    <i class="cl c1"><svg viewBox="0 0 250 110"><use href="#cloud"/></svg></i><i class="cl c2"><svg viewBox="0 0 250 110"><use href="#cloud"/></svg></i><i class="cl c3"><svg viewBox="0 0 250 110"><use href="#cloud"/></svg></i><i class="cl c4"><svg viewBox="0 0 250 110"><use href="#cloud"/></svg></i>
+    <div class="logo"><svg viewBox="0 0 560 330"><use href="#logo"/></svg></div>
+    <div class="l-foot">
+      <div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Loading"><div class="lfill" id="lFill"></div><b id="lPct">0%</b></div>
+      <p id="lLabel">Raising the islands</p>
+      <p class="tip"><svg class="ic"><use href="#i-help"/></svg><span id="lTip">Break the enemy king tower to win at once.</span></p>
+    </div>
+  </section>
+
+  <section id="fatal" role="alert" hidden></section>
+</main>
+<noscript><p style="position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#2d6fdc;color:#fff;font:800 18px Nunito,sans-serif;text-align:center;padding:24px">Skycrown needs JavaScript. Turn it on for this page and reload.</p></noscript>
+<!--JS-->
+</body>
+</html>
